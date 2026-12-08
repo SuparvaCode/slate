@@ -35,18 +35,20 @@ export function chipSpot(
   const x1 = Math.max(...all.map((r) => r.x + r.w));
   const y1 = Math.max(...all.map((r) => r.y + r.h));
 
-  const maxLeft = Math.max(12, viewport.w - size.w - 12);
+  // On phones, the rendered chip caps its width at the viewport minus 32px.
+  const width = Math.min(size.w, Math.max(0, viewport.w - 32));
+  const maxLeft = Math.max(12, viewport.w - width - 12);
   const maxTop = viewport.h - bottomReserved - size.h;
   const candidates = [
     { left: clamp(writing.x, 12, maxLeft), top: writing.y - size.h - GAP - 2 }, // above the writing
     { left: clamp(writing.x, 12, maxLeft), top: y1 + GAP + 4 }, // below everything
     { left: x1 + GAP + 4, top: writing.y }, // right of everything
-    { left: x0 - size.w - GAP - 4, top: writing.y }, // left of everything
+    { left: x0 - width - GAP - 4, top: writing.y }, // left of everything
   ];
 
   for (const c of candidates) {
-    const box: Rect = { x: c.left, y: c.top, w: size.w, h: size.h };
-    const onScreen = c.left >= 12 && c.left + size.w <= viewport.w - 12 && c.top >= top && c.top <= maxTop;
+    const box: Rect = { x: c.left, y: c.top, w: width, h: size.h };
+    const onScreen = c.left >= 12 && c.left + width <= viewport.w - 12 && c.top >= top && c.top <= maxTop;
     if (onScreen && !all.some((r) => hit(box, r)) && !others.some((r) => hit(box, r))) return { left: c.left, top: c.top, clear: true };
   }
   return { left: clamp(writing.x, 12, maxLeft), top, clear: false };
