@@ -68,9 +68,10 @@ const TOP = 64;
 export function workRect(p: Prefs, vw: number, vh: number) {
   const h = p.workCollapsed ? TITLE_H : Math.max(TITLE_H, Math.min(580, vh - TOP - 104));
   // On a narrow screen the window is as wide as the screen allows.
-  const w = Math.min(WORK_W, Math.max(280, vw - MARGIN * 2));
+  const horizontalMargin = Math.min(MARGIN, Math.floor(vw / 4));
+  const w = Math.min(WORK_W, Math.max(0, vw - horizontalMargin * 2));
   const pos = p.workPos ?? { x: vw - w - 16, y: TOP };
-  const x = Math.min(Math.max(MARGIN, pos.x), Math.max(MARGIN, vw - w - MARGIN));
+  const x = Math.min(Math.max(horizontalMargin, pos.x), vw - w - horizontalMargin);
   const y = Math.min(Math.max(MARGIN, pos.y), Math.max(MARGIN, vh - TITLE_H - MARGIN));
   return { x, y, w, h };
 }
